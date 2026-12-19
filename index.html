@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nocturne — Extrait de Parfum</title>
+<meta name="description" content="Nocturne, an extrait de parfum built on amber resin, smoked cedar and black fig. Six hours on skin." />
+<style>
+  :root{
+    --ink:#07060a;
+    --ink-2:#0d0b11;
+    --amber:#d79a4a;
+    --amber-soft:#f0c489;
+    --bone:#efe7db;
+    --muted:#9a8f85;
+    --line:rgba(239,231,219,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+
+  /* ---------- scroll stage ---------- */
+  .stage{position:relative;height:340vh}
+  .sticky{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ink)}
+  .sticky video,.sticky .poster{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:saturate(.92) contrast(1.04);
+  }
+  .poster{background:#0a090d center/cover no-repeat;transition:opacity .6s ease}
+  .vignette{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0) 38%,rgba(4,3,6,.62) 100%),
+      linear-gradient(to bottom,rgba(4,3,6,.55) 0%,rgba(4,3,6,0) 26%,rgba(4,3,6,0) 62%,rgba(4,3,6,.9) 100%);
+  }
+
+  .hero-copy{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+    padding:clamp(20px,4vw,48px);z-index:3;pointer-events:none;
+  }
+  .topline{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+  .topline .mark{color:var(--bone);letter-spacing:.42em}
+  .hero-title{
+    align-self:center;text-align:center;margin-bottom:6vh;
+    transform:translateY(0);transition:opacity .35s linear;
+  }
+  .hero-title .word{
+    display:block;font-size:clamp(44px,11vw,150px);line-height:.92;letter-spacing:.02em;
+    color:var(--bone);text-shadow:0 24px 70px rgba(0,0,0,.65);
+  }
+  .hero-title .sub{
+    display:block;margin-top:18px;font-size:11px;letter-spacing:.44em;text-transform:uppercase;color:var(--amber-soft);
+  }
+  .scroll-hint{
+    align-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;
+    font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);
+    transition:opacity .3s linear;
+  }
+  .scroll-hint span.rail{display:block;width:1px;height:44px;background:linear-gradient(to bottom,var(--amber),rgba(215,154,74,0))}
+
+  /* ---------- scroll beats ---------- */
+  .beat{
+    position:absolute;inset:0;display:flex;align-items:center;z-index:4;
+    padding:0 clamp(22px,7vw,120px);pointer-events:none;opacity:0;
+    will-change:opacity,transform;
+  }
+  .beat-inner{max-width:520px;transform:translateY(18px)}
+  .beat.right{justify-content:flex-end;text-align:right}
+  .beat.right .beat-inner{margin-left:auto}
+  .eyebrow{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--amber);margin:0 0 18px}
+  .beat h2{
+    font-size:clamp(26px,3.6vw,46px);line-height:1.1;font-weight:400;margin:0 0 16px;letter-spacing:.005em;
+  }
+  .beat p{margin:0;font-size:clamp(14px,1.15vw,17px);line-height:1.7;color:#cdc2b6}
+  .notes{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+  .notes li{
+    font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#dccfbe;
+    border:1px solid var(--line);border-radius:999px;padding:9px 15px;
+  }
+  .beat.right .notes{justify-content:flex-end}
+
+  /* ---------- after the stage ---------- */
+  .panel{
+    position:relative;background:var(--ink-2);border-top:1px solid var(--line);
+    padding:clamp(56px,9vw,130px) clamp(22px,7vw,120px);
+  }
+  .panel-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,6vw,90px);align-items:start;max-width:1180px;margin:0 auto}
+  .panel h3{font-size:clamp(24px,3vw,40px);line-height:1.12;font-weight:400;margin:0 0 18px}
+  .panel p{color:#b9aea3;line-height:1.8;font-size:15px;margin:0 0 14px}
+  .spec{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,34px)}
+  .spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 22px;font-size:12.5px;letter-spacing:.06em}
+  .spec dt{color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.26em;padding-top:3px}
+  .spec dd{margin:0;color:var(--bone)}
+
+  .cta{display:inline-flex;align-items:center;gap:14px;margin-top:26px;text-decoration:none;
+    color:var(--ink);background:linear-gradient(180deg,var(--amber-soft),var(--amber));
+    padding:16px 28px;border-radius:2px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:600}
+  .cta:hover{filter:brightness(1.06)}
+
+  footer{
+    background:var(--ink);border-top:1px solid var(--line);
+    padding:clamp(30px,5vw,54px) clamp(22px,7vw,120px);
+    display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
+    font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6f665e;
+  }
+  footer .fmark{color:var(--bone);letter-spacing:.42em}
+
+  @media (max-width:760px){
+    .stage{height:300vh}
+    .panel-grid{grid-template-columns:1fr}
+    .spec{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:26px}
+    .beat{justify-content:flex-start;align-items:flex-end;padding:0 22px 16vh}
+    .beat.right{justify-content:flex-start;text-align:left}
+    .beat.right .beat-inner{margin-left:0}
+    .beat.right .notes{justify-content:flex-start}
+    .hero-title{margin-bottom:2vh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .stage{height:auto}
+    .sticky{position:relative;height:78vh}
+    .beat{position:relative;opacity:1;transform:none;padding:60px 22px}
+    .scroll-hint{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO: scroll-scrubbed clip ============ -->
+<section class="stage" id="stage">
+  <div class="sticky">
+    <div class="poster" id="poster"></div>
+    <video id="film" muted playsinline preload="auto" disablepictureinpicture></video>
+    <div class="vignette"></div>
+
+    <div class="hero-copy">
+      <div class="topline">
+        <span class="mark" id="brandTop">NOCTURNE</span>
+        <span>Extrait · 50 ml</span>
+      </div>
+
+      <div class="hero-title" id="heroTitle">
+        <span class="word serif" id="brandWord">Nocturne</span>
+        <span class="sub">Amber · Smoked Cedar · Black Fig</span>
+      </div>
+
+      <div class="scroll-hint" id="scrollHint">
+        <span class="rail"></span>
+        Scroll
+      </div>
+    </div>
+
+    <!-- beat 1 -->
+    <div class="beat" data-in="0.10" data-out="0.36">
+      <div class="beat-inner">
+        <p class="eyebrow">The pour</p>
+        <h2 class="serif">Amber resin,<br />poured in the dark.</h2>
+        <p>A single hard light crosses the glass and finds the resin inside. Everything else stays black, the way the bottle looks at night on a dresser.</p>
+      </div>
+    </div>
+
+    <!-- beat 2 -->
+    <div class="beat right" data-in="0.36" data-out="0.63">
+      <div class="beat-inner">
+        <p class="eyebrow">The composition</p>
+        <h2 class="serif">Three materials.<br />Nothing else.</h2>
+        <ul class="notes">
+          <li>Amber resin</li>
+          <li>Smoked cedar</li>
+          <li>Black fig</li>
+          <li>Orris root</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- beat 3 -->
+    <div class="beat" data-in="0.63" data-out="0.92">
+      <div class="beat-inner">
+        <p class="eyebrow">The wear</p>
+        <h2 class="serif">Six hours on skin,<br />then it turns to skin.</h2>
+        <p>Thirty percent concentration. Two sprays at the throat, one at the wrist. It settles warm and close, and it does not announce itself across a room.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL ============ -->
+<section class="panel">
+  <div class="panel-grid">
+    <div>
+      <p class="eyebrow">The house</p>
+      <h3 class="serif">Built slowly, in small batches.</h3>
+      <p>Nocturne is made in batches of two hundred bottles. The resin is aged before it is cut, the cedar is smoked over a low fire, and the fig is picked late so it carries a little darkness.</p>
+      <p>Each bottle is filled, capped and numbered by hand. There is no flanker, no summer edition, and no reformulation planned.</p>
+      <a class="cta" href="#stage">Back to the film</a>
+    </div>
+    <div class="spec">
+      <dl>
+        <dt>Concentration</dt><dd>30% extrait de parfum</dd>
+        <dt>Size</dt><dd>50 ml, thick faceted glass</dd>
+        <dt>Family</dt><dd>Amber woody</dd>
+        <dt>Longevity</dt><dd>Six hours and up</dd>
+        <dt>Batch</dt><dd>200 bottles, numbered</dd>
+        <dt>Colour</dt><dd>Amber, unfiltered</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="fmark" id="brandFoot">NOCTURNE</span>
+  <span>Extrait de parfum · 50 ml</span>
+  <span>Small batch · Numbered</span>
+</footer>
+
+<script>
+/* ============================================================
+   Brand name lives here. Change it once and every label follows.
+   ============================================================ */
+const BRAND = "Nocturne";
+
+(function () {
+  const brandWord = document.getElementById("brandWord");
+  const brandTop = document.getElementById("brandTop");
+  const brandFoot = document.getElementById("brandFoot");
+  brandWord.textContent = BRAND;
+  brandTop.textContent = BRAND.toUpperCase();
+  brandFoot.textContent = BRAND.toUpperCase();
+  document.title = BRAND + " — Extrait de Parfum";
+
+  const stage = document.getElementById("stage");
+  const film = document.getElementById("film");
+  const poster = document.getElementById("poster");
+  const heroTitle = document.getElementById("heroTitle");
+  const scrollHint = document.getElementById("scrollHint");
+  const beats = Array.from(document.querySelectorAll(".beat"));
+
+  const CLIP = "film.mp4";
+  const POSTER = "poster.jpg";
+
+  poster.style.backgroundImage = "url('" + POSTER + "')";
+
+  let duration = 6;
+  let ready = false;
+  let target = 0;
+  let current = 0;
+
+  /* Fetch the clip as a blob so seeking works on any host,
+     including ones that serve no range requests. */
+  fetch(CLIP)
+    .then(function (r) {
+      if (!r.ok) throw new Error("clip fetch " + r.status);
+      return r.blob();
+    })
+    .then(function (blob) {
+      const url = URL.createObjectURL(blob);
+      film.src = url;
+      film.addEventListener("loadedmetadata", function () {
+        duration = film.duration || duration;
+        ready = true;
+        film.pause();
+        film.currentTime = 0.001;
+      });
+      film.addEventListener("loadeddata", function () {
+        poster.style.opacity = "0";
+      });
+      film.load();
+    })
+    .catch(function () {
+      /* Fall back to the plain file if blob fetch is blocked. */
+      film.src = CLIP;
+      film.addEventListener("loadedmetadata", function () {
+        duration = film.duration || duration;
+        ready = true;
+      });
+    });
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  function progress() {
+    const rect = stage.getBoundingClientRect();
+    const total = stage.offsetHeight - window.innerHeight;
+    if (total <= 0) return 0;
+    return clamp(-rect.top / total, 0, 1);
+  }
+
+  function render() {
+    const p = progress();
+
+    /* hero copy fades out as the film takes over */
+    const fade = clamp(1 - p / 0.16, 0, 1);
+    heroTitle.style.opacity = fade;
+    scrollHint.style.opacity = clamp(1 - p / 0.10, 0, 1);
+
+    /* scroll beats */
+    for (let i = 0; i < beats.length; i++) {
+      const b = beats[i];
+      const a = parseFloat(b.dataset.in);
+      const z = parseFloat(b.dataset.out);
+      let o = 0;
+      if (p >= a && p <= z) {
+        const inRamp = clamp((p - a) / 0.06, 0, 1);
+        const outRamp = clamp((z - p) / 0.06, 0, 1);
+        o = Math.min(inRamp, outRamp);
+      }
+      b.style.opacity = o;
+      b.style.transform = "translateY(" + (18 * (1 - o)).toFixed(2) + "px)";
+    }
+
+    target = p * Math.max(0, duration - 0.05);
+    if (ready) {
+      /* ease toward the target so a fast flick still lands smoothly */
+      current += (target - current) * 0.35;
+      if (Math.abs(target - current) < 0.004) current = target;
+      try { film.currentTime = current; } catch (e) {}
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
